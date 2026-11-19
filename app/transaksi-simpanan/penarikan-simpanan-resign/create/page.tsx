@@ -10,7 +10,7 @@ import {
   type EmployeeSavings,
 } from "@/components/forms/penarikan-simpanan-resign-form";
 import { showAlert } from "@/lib/alert";
-import { anggotaApi, penarikanSimpananResignApi } from "@/lib/api";
+import { penarikanSimpananResignApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth/auth-context";
 import { getMenuByRole } from "@/lib/auth/navigation";
 
@@ -58,18 +58,14 @@ export default function CreatePenarikanSimpananPage() {
   const handleFindEmployee = async (
     noEmployee: string,
   ): Promise<EmployeeSavings | null> => {
-    const members = await anggotaApi.findAll();
-    const employee = members.find(
-      (member) =>
-        member.NoEmployee.trim().toLowerCase() === noEmployee.toLowerCase(),
-    );
-    if (!employee) return null;
+    const saldo = await penarikanSimpananResignApi.getSaldo(noEmployee.trim());
+    if (!saldo) return null;
 
     return {
-      Nama: employee.Nama,
-      SimpananPokok: Number(employee.SimpananPokok || 0),
-      SimpananWajib: Number(employee.SimpananWajib || 0),
-      SimpananSukarela: Number(employee.SimpananSukarela || 0),
+      Nama: saldo.Nama,
+      SimpananPokok: Number(saldo.SimpananPokok || 0),
+      SimpananWajib: Number(saldo.SimpananWajib || 0),
+      SimpananSukarela: Number(saldo.SimpananSukarela || 0),
     };
   };
 

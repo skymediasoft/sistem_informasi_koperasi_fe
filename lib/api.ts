@@ -483,7 +483,30 @@ export type CloseTransaksiPenarikanResignDto = {
 
 
 
+export type SaldoPenarikanResign = {
+  NoAnggota: string;
+  Nama: string;
+  StatusTransaksi: string | null;
+  StatusPinjaman: string | null;
+  SimpananPokok: number;
+  SimpananWajib: number;
+  SimpananSukarela: number;
+  TotalSaldo: number;
+};
+
 export const penarikanSimpananResignApi = {
+  // null bila anggota aktif tidak ditemukan (BE 404)
+  getSaldo: async (NoEmployee: string): Promise<SaldoPenarikanResign | null> => {
+    try {
+      return await handleResponse<SaldoPenarikanResign>(
+        api.get("/withdrawals/resignations/balance", { params: { NoEmployee } }),
+      );
+    } catch (error) {
+      if (axios.isAxiosError(error) && error.response?.status === 404) return null;
+      throw error;
+    }
+  },
+
   getdataView: (payload: penarikanSimpananResignGet) =>
     handleResponse<unknown>(api.get("/withdrawals/resignations", { params: payload })),
 
